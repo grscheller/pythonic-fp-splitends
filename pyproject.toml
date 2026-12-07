@@ -27,7 +27,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "pythonic-fp-fptools>=6.2,<7",
+  "pythonic-fp-gadgets>=6,<7",
   "pythonic-fp-iterables>=6,<7",
   "pythonic-fp-queues>=6,<7",
 ]
