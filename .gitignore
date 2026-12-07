@@ -24,3 +24,4 @@ uv.lock
 # build artifacts
 docs/build/
 docs/devel/
+docs/tag-src/

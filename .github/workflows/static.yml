@@ -19,14 +19,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # release docs are built from tags vX.Y.Z
 
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
@@ -44,7 +43,7 @@ jobs:
         env:
           UV_PROJECT_ENVIRONMENT: .venv-devel
         run: |
-          uv run --no-default-groups --group docs -- make -C docs devel BUILDDIR=build-check
+          uv run --no-default-groups --group docs -- make -C docs devel
 
       - name: Build Current Release Docs
         env:
@@ -54,7 +53,7 @@ jobs:
           PROJECT=pythonic-fp-$(make -C docs -s --no-print-directory print-PYPI_NAME)
           uv sync --only-group docs
           uv pip install --python .venv-curr-release "${PROJECT}==${RELEASE}"
-          PATH="$PWD/.venv-curr-release/bin:$PATH" make -C docs curr_release BUILDDIR=build
+          PATH="$PWD/.venv-curr-release/bin:$PATH" make -C docs curr_release
 
       - name: Build Prev Release Docs
         env:
@@ -64,7 +63,7 @@ jobs:
           PROJECT=pythonic-fp-$(make -C docs -s --no-print-directory print-PYPI_NAME)
           uv sync --only-group docs
           uv pip install --python .venv-prev-release "${PROJECT}==${RELEASE}"
-          PATH="$PWD/.venv-prev-release/bin:$PATH" make -C docs prev_release BUILDDIR=build
+          PATH="$PWD/.venv-prev-release/bin:$PATH" make -C docs prev_release
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -74,6 +73,14 @@ jobs:
         with:
           path: docs/build
 
+  # Separate job: a failed deploy can be re-run on its own, without rebuilding
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v5
         id: deployment
