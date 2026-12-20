@@ -20,7 +20,6 @@ PyPI projects.
 
     description
     usage
-    releases
     changelog
 
 .. toctree::
