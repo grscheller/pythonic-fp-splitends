@@ -21,7 +21,7 @@ Documentation and other links for this project are hosted on
 - different mutable split ends can safely share the same "tail"
 - each `SplitEnd` sees itself as a singularly linked list
 - bush-like datastructures can be formed using multiple `SplitEnds`
-- the ``SplitEnd`` copy method and ``len`` are O(1)
+- the ``len`` method of ``SplitEnd``  is O(1)
 - in boolean context returns true if the `SplitEnd` is not just a "root"
 
 ## Copyright and License

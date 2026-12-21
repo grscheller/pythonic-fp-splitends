@@ -20,7 +20,7 @@ Class SplitEnds
 
     - each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack
     - data can be either "extended" to or "snipped" off the "end"
-    - "root" of a ``SplitEnd`` is embedded in a ``scalp``
+    - "root" of a ``SplitEnd`` can be embedded in a ``scalp``
 
       - the root data is immutable
       - it cannot be split off
@@ -60,8 +60,8 @@ class SplitEnd[D]:
         """
         .. admonition:: init
 
-            :param root_data: Irremovable initial data at bottom of stack.
-            :param ds: Removable data to be pushed onto splitend stack.
+            :param ds: The data to be pushed onto splitend stack.
+            :param root: Optional root node to start the SplitEnd stack.
 
         """
         if root is _sentinel:
@@ -73,10 +73,10 @@ class SplitEnd[D]:
                 raise ValueError(msg)
         else:
             if root:
-                root_node = cast(SENode[D], root)
-            else:
                 msg = 'SplitEnd: Provided node is not a root node'
                 raise ValueError(msg)
+            else:
+                root_node = root
 
         end, count = root_node, 1
         for d in ds:
@@ -100,7 +100,7 @@ class SplitEnd[D]:
         """
         .. admonition:: reverse iter
 
-            Iterate from end to root.
+            Iterate from root to end.
 
             :yields: data from end to root
 
@@ -167,7 +167,7 @@ class SplitEnd[D]:
             :returns: String to reproduce the ``SplitEnd``.
 
         """
-        return 'SplitEend(' + ', '.join(map(repr, reversed(self))) + ')'
+        return 'SplitEnd(' + ', '.join(map(repr, reversed(self))) + ')'
 
     def __str__(self) -> str:
         """

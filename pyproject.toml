@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "pythonic-fp-splitends"
-version = "6.0.1"
+version = "6.1.0"
 description = "Mutable stack datastructures that can safely share data."
 readme = "README.md"
 requires-python = ">=3.14"  # floor: PEP 649/749 deferred annotations — class-level self-reference NameErrors on <3.14
@@ -99,6 +99,6 @@ quote-style = "single"
 docstring-code-line-length = 72
 
 [tool.uv.sources]
-pythonic-fp-fptools = { path = "../pythonic-fp-fptools", editable = true }
+pythonic-fp-fptools = { path = "../pythonic-fp-gadgets", editable = true }
 pythonic-fp-iterables = { path = "../pythonic-fp-iterables", editable = true }
 pythonic-fp-queues = { path = "../pythonic-fp-queues", editable = true }

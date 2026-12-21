@@ -14,6 +14,7 @@
 
 from pythonic_fp.splitends.splitend_node import SENode
 
+
 class Test_Node:
     def test_bool(self) -> None:
         n1 = SENode(1)

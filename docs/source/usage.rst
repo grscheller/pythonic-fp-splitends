@@ -8,13 +8,12 @@ Install the project into your Python environment:
 
 .. code:: console
 
-    $ pip install pythonic-fp.splitends
+    $ pip install pythonic-fp-splitends
 
 Importing the package
 ---------------------
 
-Import the Splitend class and its supporting infrastructure (TODO)
-into your code.
+Import the Splitend class and its supporting infrastructure into your code.
 
 .. code:: python
 

@@ -12,8 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from pythonic_fp.splitends.splitend import SplitEnd as SE
 from pythonic_fp.iterables.merging import concat
+
+from pythonic_fp.splitends.splitend import SplitEnd as SE
 
 
 class Test_SplitEnds:
@@ -274,7 +275,7 @@ class Test_SplitEnds:
         se5 = SE(1, 2, 3, 4, 5)
 
         assert se5.peak() == 5
-     #  assert se5.root() == 1
+        assert se5.root().data() == 1
 
         assert se5.fold(add2) == 15
         assert se5.fold(add2, 10) == 25
@@ -284,7 +285,17 @@ class Test_SplitEnds:
         se_temp.snip()
         se5_rev = se_temp.fold(push_se, SE(se5.peak()))
         assert tuple(se5_rev) == tuple(SE(5, 4, 3, 2, 1))  # new root
-        se5_rev_twin = SE(se5.root(), 4, 3, 2, 1)
         assert se5.fold(add2) == 15
         assert se5.fold(add2, 10) == 25
+
+    def test_just_root(self) -> None:
+        se = SE('zero', 'one', 'two')
+        assert se
+        assert se.snip() == 'two'
+        assert se
+        assert se.snip() == 'one'
+        assert not se
+        assert se.snip() == 'zero'
+        assert not se
+        assert se.snip() == 'zero'
 
