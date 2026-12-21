@@ -144,3 +144,30 @@ class Test_Node:
 
         assert b4.fold(lambda x,y: x*y) == 20
         assert b4.fold(lambda x,y: x*y, 2.1) == 42.0
+
+    def test_eq_non_node(self) -> None:
+        n = SENode(1)
+        assert n != 1
+        assert n != (1,)
+        assert n is not None
+
+    def test_push(self) -> None:
+        n1 = SENode(1)
+        n2 = n1.push(2)
+        n3 = n2.push(3)
+        n3_alt = n2.push(3)
+        assert not n1
+        assert n2 and n3
+        assert n2.prev() is n1
+        assert n3.prev() is n2
+        assert tuple(n3) == (3, 2, 1)
+        assert n3 == n3_alt  # same previous node, equal data
+        assert n3 is not n3_alt
+        assert n1.push(2) == n2
+        assert SENode(1).push(2) != n2  # different previous nodes
+
+    def test_fold_root_only(self) -> None:
+        n = SENode(5)
+        assert n.fold(lambda a, b: a + b) == 5
+        assert n.fold(lambda a, b: a + b, 10) == 15
+

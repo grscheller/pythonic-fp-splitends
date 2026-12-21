@@ -44,6 +44,7 @@ docs = [
   "sphinx>=9.1",
 ]
 test = [
+  "hypothesis>=6.140",
   "pytest>=8.4.1",
 ]
 

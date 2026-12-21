@@ -331,3 +331,34 @@ class Test_SplitEnds:
             pass
         else:
             assert False, 'incompatible root accepted by reroot'
+
+    def test_no_data(self) -> None:
+        try:
+            SE()
+        except ValueError:
+            pass
+        else:
+            assert False, 'SplitEnd with no data should raise ValueError'
+
+    def test_eq_edge_cases(self) -> None:
+        root = SENode(0)
+        se1 = SE(1, 2, root=root)
+        se2 = SE(1, 3, root=root)  # same root and length, different data
+        se3 = SE(1, 2, root=root)  # same root and data, no shared nodes
+        assert se1 != se2
+        assert se1 == se3
+        assert se1 != (0, 1, 2)
+        assert se1 != [2, 1, 0]
+        assert se1 != 'SplitEnd(0, 1, 2)'
+
+    def test_repr_str(self) -> None:
+        se = SE(1, 2, 3)
+        assert repr(se) == 'SplitEnd(1, 2, 3)'
+        assert str(se) == '>< 3 -> 2 -> 1 ||'
+        assert repr(SE('a')) == "SplitEnd('a')"
+        assert str(SE('a')) == '>< a ||'
+        se_copy = eval(repr(se), {'SplitEnd': SE})
+        assert tuple(se_copy) == tuple(se)
+        assert se_copy != se  # new root node created
+        assert se_copy.reroot(se.root()) == se
+

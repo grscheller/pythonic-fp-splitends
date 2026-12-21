@@ -173,6 +173,8 @@ class SENode[D]:
             node = self
         else:
             acc = cast(T, self._data)  # in this case T = D
+            if not self:
+                return acc  # root node, nothing left to fold
             node = self._prev
 
         while node:
