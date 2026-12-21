@@ -15,6 +15,7 @@
 from pythonic_fp.iterables.merging import concat
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
+from pythonic_fp.splitends.splitend_node import SENode
 
 
 class Test_SplitEnds:
@@ -164,7 +165,7 @@ class Test_SplitEnds:
         s9 = s7.split()
         s9.extend(('Huey', 'Dewey', 'Louie'))
         assert s7 != s8  # even with the singleton ()
-        SE(()) is not SE(())  # same root values, different root nodes
+        assert SE(()) is not SE(())  # same root values, different root nodes
         assert s7 != s9
         assert s7.peak() == s8.peak()
         assert s7.peak() != s9.peak()
@@ -220,8 +221,8 @@ class Test_SplitEnds:
         t2 = ('d', 'c', 'b', 'a')
         s1 = SE(*t1)
         s2 = SE(*t2)
-        t2 == tuple(s1)
-        t1 == tuple(s2)
+        assert t2 == tuple(s1)
+        assert t1 == tuple(s2)
         s3 = SE(*concat(iter(range(1, 100)), iter(range(98, 0, -1))))
         s4 = SE(*s3)
         assert tuple(s3) == tuple(s4)
@@ -299,3 +300,34 @@ class Test_SplitEnds:
         assert not se
         assert se.snip() == 'zero'
 
+    def test_shared_root(self) -> None:
+        root = SENode(0)
+        se1 = SE(1, 2, root=root)
+        se2 = SE(7, root=root)
+        assert se1.root() is se2.root() is root
+        assert tuple(se1) == (2, 1, 0)
+        assert tuple(se2) == (7, 0)
+        se3 = SE(0, 1, 2)
+        assert se3 != se1  # equal data, different root nodes
+        assert se3.reroot(root) == se1
+
+    def test_non_root_rejected(self) -> None:
+        se = SE(0, 1, 2)
+        try:
+            SE(3, root=se._end)
+        except ValueError:
+            pass
+        else:
+            assert False, 'non-root node accepted as root'
+        try:
+            se.reroot(se._end)
+        except ValueError:
+            pass
+        else:
+            assert False, 'non-root node accepted by reroot'
+        try:
+            se.reroot(SENode(42))
+        except ValueError:
+            pass
+        else:
+            assert False, 'incompatible root accepted by reroot'

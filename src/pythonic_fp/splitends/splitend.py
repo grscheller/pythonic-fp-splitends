@@ -102,7 +102,7 @@ class SplitEnd[D]:
 
             Iterate from root to end.
 
-            :yields: data from end to root
+            :yields: data from root to end
 
         """
         return reversed(list(self))
@@ -285,7 +285,7 @@ class SplitEnd[D]:
                 - comparing by identity is too strong
 
         """
-        if not root:
+        if root:
             msg = 'New root node is not a root node.'
             raise ValueError(msg)
         if root.data() != self._root.data():

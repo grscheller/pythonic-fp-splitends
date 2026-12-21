@@ -13,8 +13,8 @@ Install the project into your Python environment:
 Importing the package
 ---------------------
 
-Import the Splitend class and its supporting infrastructure into your code.
+Import the SplitEnd class and its supporting infrastructure into your code.
 
 .. code:: python
 
-    from pythonic_fp.splitends.splitend import Splitend
+    from pythonic_fp.splitends.splitend import SplitEnd
