@@ -27,6 +27,9 @@ Random mazes are made with the randomized depth first search, also known
 as the "recursive backtracker", algorithm. Such "perfect" mazes have
 exactly one path between any two cells, which a breadth first search
 independently confirms.
+
+This test case written by Claude AI.
+
 """
 
 import random
