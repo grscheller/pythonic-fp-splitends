@@ -78,16 +78,17 @@ class Test_SplitEnds:
         s2: SE[int | None] = SE(None, 42)
 
         assert len(s1) == 1
-        if s1:
-            assert True
+        assert len(s2) == 2
+        assert not s1  # s1 is just a root
+        assert s2  # s2 contains additional data besides the root
 
-        assert len(s1) == 1
         assert s1.snip() is None
         assert len(s1) == 1
         assert s1.snip() is None
         assert len(s1) == 1
         assert len(s2) == 2
         assert s2.snip() == 42
+        assert not s2  # down to just the root
         assert len(s2) == 1
         assert s2.snip() is None
         assert len(s2) == 1
