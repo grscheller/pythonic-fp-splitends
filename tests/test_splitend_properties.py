@@ -37,7 +37,7 @@ from hypothesis.stateful import (
 )
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend_node import SENode
+from pythonic_fp.splitends.splitend import _SENode as SENode
 
 data = st.integers(min_value=-5, max_value=5)
 data_tuples = st.lists(data, max_size=5).map(tuple)

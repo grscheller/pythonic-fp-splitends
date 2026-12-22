@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from pythonic_fp.splitends.splitend_node import SENode
+from pythonic_fp.splitends.splitend import _SENode as SENode
 
 
 class Test_Node:

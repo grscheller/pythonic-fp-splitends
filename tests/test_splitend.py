@@ -15,7 +15,7 @@
 from pythonic_fp.iterables.merging import concat
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend_node import SENode
+from pythonic_fp.splitends.splitend import _SENode as SENode
 
 
 class Test_SplitEnds:

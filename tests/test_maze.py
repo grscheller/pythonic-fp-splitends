@@ -41,9 +41,9 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend_node import SENode
+from pythonic_fp.splitends.splitend import _SENode as SENode
 
-type Cell = tuple[int, int]
+type Data = tuple[int, int]
 
 
 class Maze:
@@ -59,7 +59,7 @@ class Maze:
 
     def __init__(self, text: str) -> None:
         rows = [line.strip() for line in text.strip().splitlines()]
-        self.open: set[Cell] = set()
+        self.open: set[Data] = set()
         for r, row in enumerate(rows):
             for c, ch in enumerate(row):
                 if ch == '#':
@@ -70,14 +70,14 @@ class Maze:
                 elif ch == 'E':
                     self.exit = (r, c)
 
-    def neighbors(self, cell: Cell) -> Iterator[Cell]:
+    def neighbors(self, cell: Data) -> Iterator[Data]:
         r, c = cell
         for nxt in (r - 1, c), (r, c + 1), (r + 1, c), (r, c - 1):
             if nxt in self.open:
                 yield nxt
 
 
-def solve(maze: Maze) -> SE[Cell] | None:
+def solve(maze: Maze) -> SE[Data] | None:
     """
     Depth first search for a path from start to exit.
 
@@ -85,7 +85,7 @@ def solve(maze: Maze) -> SE[Cell] | None:
               tip at the exit cell, or ``None`` if no path exists.
 
     """
-    stack: list[SE[Cell]] = [SE(maze.start)]
+    stack: list[SE[Data]] = [SE(maze.start)]
     visited = {maze.start}
     while stack:
         path = stack.pop()
@@ -99,7 +99,7 @@ def solve(maze: Maze) -> SE[Cell] | None:
     return None
 
 
-def all_paths(maze: Maze) -> list[SE[Cell]]:
+def all_paths(maze: Maze) -> list[SE[Data]]:
     """
     Enumerate every simple path from start to exit.
 
@@ -107,8 +107,8 @@ def all_paths(maze: Maze) -> list[SE[Cell]]:
     it is already on the path being extended.
 
     """
-    found: list[SE[Cell]] = []
-    stack: list[SE[Cell]] = [SE(maze.start)]
+    found: list[SE[Data]] = []
+    stack: list[SE[Data]] = [SE(maze.start)]
     while stack:
         path = stack.pop()
         here = path.peak()
@@ -122,15 +122,15 @@ def all_paths(maze: Maze) -> list[SE[Cell]]:
     return found
 
 
-def bfs_path(maze: Maze) -> list[Cell] | None:
+def bfs_path(maze: Maze) -> list[Data] | None:
     """Independent shortest path oracle, does not use SplitEnds."""
-    came_from: dict[Cell, Cell | None] = {maze.start: None}
+    came_from: dict[Data, Data | None] = {maze.start: None}
     todo = deque([maze.start])
     while todo:
         here = todo.popleft()
         if here == maze.exit:
-            path: list[Cell] = []
-            cell: Cell | None = here
+            path: list[Data] = []
+            cell: Data | None = here
             while cell is not None:
                 path.append(cell)
                 cell = came_from[cell]
@@ -142,7 +142,7 @@ def bfs_path(maze: Maze) -> list[Cell] | None:
     return None
 
 
-def assert_valid_path(maze: Maze, path: SE[Cell]) -> None:
+def assert_valid_path(maze: Maze, path: SE[Data]) -> None:
     cells = list(reversed(path))  # start to exit
     assert cells[0] == maze.start
     assert cells[-1] == maze.exit
@@ -153,7 +153,7 @@ def assert_valid_path(maze: Maze, path: SE[Cell]) -> None:
         assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
 
 
-def nodes_root_first(path: SE[Cell]) -> list[SENode[Cell]]:
+def nodes_root_first(path: SE[Data]) -> list[SENode[Data]]:
     """The actual node objects making up a path, root first."""
     nodes = [path._end]
     while nodes[-1]:
