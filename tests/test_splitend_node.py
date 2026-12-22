@@ -95,6 +95,8 @@ class Test_Node:
         h6 = SENode(6, g5)
         h7 = SENode(7, g5)
 
+        same = a1  # reflexivity, without tripping ruff PLR0124
+        assert a1 == same
         assert a1 != a2
         assert a1 != b1
         assert a5 != b4

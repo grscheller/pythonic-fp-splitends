@@ -152,9 +152,10 @@ class SplitEnd[D]:
                 return True
             if left.data() != right.data():
                 return False
-            if left:
-                left = left.prev()
-                right = right.prev()
+            left, right = left.prev(), right.prev()
+        # Unreachable while equal roots must be identical and len is
+        # accurate; kept as a bounded fallback in case root equality
+        # is ever relaxed to compare data (e.g. for a scalp).
         return True
 
     def __repr__(self) -> str:
@@ -205,8 +206,12 @@ class SplitEnd[D]:
             :param num: Optional number of nodes to cut,
                         default is entire stack.
             :returns: Tuple of data cut off from end towards root.
+            :raises ValueError: If ``num`` is negative.
 
         """
+        if num is not None and num < 0:
+            msg = f'SplitEnd.cut: num must be non-negative, got {num}'
+            raise ValueError(msg)
         if num is None or num > self._count:
             num = self._count
 
@@ -319,7 +324,7 @@ class SplitEnd[D]:
     @overload
     def fold[T](self, f: Callable[[T, D], T], init: T) -> T: ...
 
-    def fold[T](self, f: Callable[[T, D], T], init: T | None = None) -> T:
+    def fold[T](self, f: Callable[[T, D], T], init: T | _Sentinel = _sentinel) -> T:
         """
         .. admonition:: fold
 
@@ -332,16 +337,16 @@ class SplitEnd[D]:
                       in natural LIFO order.
 
         """
-        if init is None:
+        if init is _sentinel:
             return self._end.fold(f)  # type: ignore
-        return self._end.fold(f, init)
+        return self._end.fold(f, cast(T, init))
 
     @overload
     def rev_fold[T](self, f: Callable[[D, D], D]) -> D: ...
     @overload
     def rev_fold[T](self, f: Callable[[T, D], T], init: T) -> T: ...
 
-    def rev_fold[T](self, f: Callable[[T, D], T], init: T | None = None) -> T:
+    def rev_fold[T](self, f: Callable[[T, D], T], init: T | _Sentinel = _sentinel) -> T:
         """
         .. admonition:: reverse fold
 
@@ -353,6 +358,6 @@ class SplitEnd[D]:
             :returns: Reduced value folding from root to tip.
 
         """
-        if init is None:
+        if init is _sentinel:
             return cast(T, reduce_left(reversed(self), cast(Callable[[D, D], D], f)))
-        return fold_left(reversed(self), f, init)
+        return fold_left(reversed(self), f, cast(T, init))

@@ -92,10 +92,16 @@ class SplitEndBush(RuleBasedStateMachine):
         expected = model.pop() if len(model) > 1 else model[0]
         assert self.ses[i].snip() == expected
 
-    @rule(idx=st.integers(min_value=0), num=st.none() | st.integers(0, 8))
+    @rule(idx=st.integers(min_value=0), num=st.none() | st.integers(-3, 8))
     def cut(self, idx: int, num: int | None) -> None:
         i = self._pick(idx)
         model = self.models[i]
+        if num is not None and num < 0:
+            try:
+                self.ses[i].cut(num)
+            except ValueError:
+                return
+            assert False, 'cut with negative num should raise ValueError'
         n = len(model) if num is None else min(num, len(model))
         expected = tuple(reversed(model))[:n]
         assert self.ses[i].cut(num) == expected

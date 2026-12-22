@@ -361,3 +361,27 @@ class Test_SplitEnds:
         assert tuple(se_copy) == tuple(se)
         assert se_copy != se  # new root node created
         assert se_copy.reroot(se.root()) == se
+
+    def test_cut_negative(self) -> None:
+        se = SE(1, 2, 3)
+        try:
+            se.cut(-1)
+        except ValueError:
+            pass
+        else:
+            assert False, 'cut with negative num should raise ValueError'
+        assert len(se) == 3
+        assert tuple(se) == (3, 2, 1)
+        assert se.cut(0) == ()
+        assert len(se) == 3
+
+    def test_fold_with_none_init(self) -> None:
+        se = SE(1, 2, 3)
+
+        def collect(acc: list[int] | None, d: int) -> list[int]:
+            return [d] if acc is None else acc + [d]
+
+        assert se.fold(collect, None) == [3, 2, 1]
+        assert se.rev_fold(collect, None) == [1, 2, 3]
+        assert SE(7).fold(collect, None) == [7]
+        assert SE(7).rev_fold(collect, None) == [7]
