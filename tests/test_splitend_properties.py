@@ -23,6 +23,7 @@ every step all ``SplitEnds`` are checked against their models.
 Since every ``SplitEnd`` is checked after every step, any mutation
 of one ``SplitEnd`` that leaks into another one sharing its nodes
 gets caught.
+
 """
 
 from hypothesis import given, settings

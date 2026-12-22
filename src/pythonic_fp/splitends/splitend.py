@@ -297,7 +297,7 @@ class SplitEnd[D]:
             lifo.push(data)
         lifo.pop()
 
-        return SplitEnd(*lifo, root = root)
+        return SplitEnd(*lifo, root=root)
 
     def split(self, *ds: D) -> SplitEnd[D]:
         """

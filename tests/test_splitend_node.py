@@ -33,7 +33,7 @@ class Test_Node:
         assert n3._prev._data == 2
         assert n2._prev is n1
         assert n1._prev is n1
-        assert n2._data == n3._prev._data== 2
+        assert n2._data == n3._prev._data == 2
         assert n1._data == n2._prev._data == n3._prev._prev._data == 1
         assert n3._prev == n2
         assert n3._prev._prev is n1
@@ -45,7 +45,7 @@ class Test_Node:
         assert n3.prev()._data == 2
         assert n2._prev is n1
         assert n1._prev is n1
-        assert n2.data() == n3._prev.data()== 2
+        assert n2.data() == n3._prev.data() == 2
         assert n1.data() == n2.prev().data() == n3.prev().prev().data() == 1
         assert n3.prev() == n2
         assert n3.prev().prev() is n1
@@ -95,7 +95,6 @@ class Test_Node:
         h6 = SENode(6, g5)
         h7 = SENode(7, g5)
 
-        assert a1 == a1
         assert a1 != a2
         assert a1 != b1
         assert a5 != b4
@@ -133,17 +132,17 @@ class Test_Node:
         a4 = SENode(4, a3)
         a5 = SENode(5, a4)
 
-        assert a4.fold(lambda x,y: x+y) == 10
-        assert a4.fold(lambda x,y: x+y, 32) == 42
-        assert a5.fold(lambda x,y: x+y) == 15
+        assert a4.fold(lambda x, y: x + y) == 10
+        assert a4.fold(lambda x, y: x + y, 32) == 42
+        assert a5.fold(lambda x, y: x + y) == 15
 
         b1 = SENode(1)
         b2 = SENode(2, b1)
         b3 = SENode(5, b2)
         b4 = SENode(2, b3)
 
-        assert b4.fold(lambda x,y: x*y) == 20
-        assert b4.fold(lambda x,y: x*y, 2.1) == 42.0
+        assert b4.fold(lambda x, y: x * y) == 20
+        assert b4.fold(lambda x, y: x * y, 2.1) == 42.0
 
     def test_eq_non_node(self) -> None:
         n = SENode(1)
@@ -170,4 +169,3 @@ class Test_Node:
         n = SENode(5)
         assert n.fold(lambda a, b: a + b) == 5
         assert n.fold(lambda a, b: a + b, 10) == 15
-

@@ -42,7 +42,7 @@ class Test_SplitEnds:
 
     def test_splitend_extend_snip(self) -> None:
         s1 = SE(101)
-        s2 = SE(*range(0, 2000))
+        s2 = SE(*range(2000))
 
         assert len(s1) == 1
         assert len(s2) == 2000
@@ -361,4 +361,3 @@ class Test_SplitEnds:
         assert tuple(se_copy) == tuple(se)
         assert se_copy != se  # new root node created
         assert se_copy.reroot(se.root()) == se
-

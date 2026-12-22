@@ -13,7 +13,7 @@
 # limitations under the License.
 
 """
-.. admonition:: SplitEnd node 
+.. admonition:: SplitEnd node
 
     Used to make inwardly directed bush-like graphs.
 
@@ -93,7 +93,7 @@ class SENode[D]:
             Two ``SENodes`` nodes are equal if their previous nodes
             are the same object and their data compare as equal.
 
-            :param other: 
+            :param other:
             :returns: ``True`` if ``other`` is a SplitEnd which compares
                       as equal to ``self`` as described above.
 
