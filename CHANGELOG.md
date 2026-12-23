@@ -17,6 +17,24 @@ be used.
 
 ## Releases and Important Milestones
 
+### PyPI Release v7.0.0 - 2026-12-TBA
+
+TODO: Describe `scalp` and `data braid` additions and `SplitEnd` changes.
+
+**Versioning policy change**
+
+Now pythonic-fp-splitends is considered a leaf projects, those which no
+other Pythonic FP project depends on at runtime, may now increase their
+major numbers independently of the rolling release series. Currently
+these are
+
+- pythonic-fp-containers
+- pythonic-fp-numpy
+- pythonic-fp-splitends
+
+The remaining projects, now called core projects, still share the same
+major number. All dependencies on Pythonic FP projects remain capped.
+
 ### PyPI Release v6.0.1 - 2026-12-20
 
 Removed `releases.rst` from the docs. Redundant with the PyPI release
