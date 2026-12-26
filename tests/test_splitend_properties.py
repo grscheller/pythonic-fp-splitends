@@ -37,7 +37,6 @@ from hypothesis.stateful import (
 )
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend import _SENode as SENode
 
 data = st.integers(min_value=-5, max_value=5)
 data_tuples = st.lists(data, max_size=5).map(tuple)
@@ -50,13 +49,10 @@ class SplitEndBush(RuleBasedStateMachine):
         super().__init__()
         self.ses: list[SE[int]] = []
         self.models: list[list[int]] = []
-        self.roots: list[SENode[int]] = []
 
     def _add(self, se: SE[int], model: list[int]) -> None:
         self.ses.append(se)
         self.models.append(model)
-        if not any(se.root() is r for r in self.roots):
-            self.roots.append(se.root())
 
     def _pick(self, idx: int) -> int:
         return idx % len(self.ses)
@@ -68,11 +64,6 @@ class SplitEndBush(RuleBasedStateMachine):
     @rule(d0=data, ds=data_tuples)
     def new_tree(self, d0: int, ds: tuple[int, ...]) -> None:
         self._add(SE(d0, *ds), [d0, *ds])
-
-    @rule(idx=st.integers(min_value=0), ds=data_tuples)
-    def on_existing_root(self, idx: int, ds: tuple[int, ...]) -> None:
-        root = self.roots[idx % len(self.roots)]
-        self._add(SE(*ds, root=root), [root.data(), *ds])
 
     @rule(idx=st.integers(min_value=0), ds=data_tuples)
     def split(self, idx: int, ds: tuple[int, ...]) -> None:
@@ -107,21 +98,6 @@ class SplitEndBush(RuleBasedStateMachine):
         assert self.ses[i].cut(num) == expected
         del model[max(1, len(model) - n) :]
 
-    @rule(idx=st.integers(min_value=0), ridx=st.integers(min_value=0))
-    def reroot(self, idx: int, ridx: int) -> None:
-        i = self._pick(idx)
-        root = self.roots[ridx % len(self.roots)]
-        model = self.models[i]
-        if root.data() == model[0]:
-            self._add(self.ses[i].reroot(root), list(model))
-        else:
-            try:
-                self.ses[i].reroot(root)
-            except ValueError:
-                pass
-            else:
-                assert False, 'incompatible root accepted by reroot'
-
     @invariant()
     def matches_models(self) -> None:
         for se, model in zip(self.ses, self.models, strict=True):
@@ -130,8 +106,6 @@ class SplitEndBush(RuleBasedStateMachine):
             assert list(se) == model[::-1]
             assert list(reversed(se)) == model
             assert se.peak() == model[-1]
-            assert se.root().data() == model[0]
-            assert not se.root()
 
     @invariant()
     def folds_agree(self) -> None:
@@ -146,7 +120,7 @@ class SplitEndBush(RuleBasedStateMachine):
     def equality(self) -> None:
         for se1, m1 in zip(self.ses, self.models, strict=True):
             for se2, m2 in zip(self.ses, self.models, strict=True):
-                expected = se1.root() is se2.root() and m1 == m2
+                expected = m1 == m2
                 assert (se1 == se2) == expected
 
 
@@ -170,4 +144,3 @@ def test_repr_round_trip(d0: int, ds: tuple[int, ...]) -> None:
     se = SE(d0, *ds)
     se_copy = eval(repr(se), {'SplitEnd': SE})
     assert tuple(se_copy) == tuple(se)
-    assert se_copy.reroot(se.root()) == se

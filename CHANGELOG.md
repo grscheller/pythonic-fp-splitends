@@ -23,10 +23,10 @@ TODO: Describe `scalp` and `data braid` additions and `SplitEnd` changes.
 
 **Versioning policy change**
 
-Now pythonic-fp-splitends is considered a leaf projects, those which no
-other Pythonic FP project depends on at runtime, may now increase their
+Now pythonic-fp-splitends is considered a leaf project, one which no
+other Pythonic FP project depends on at runtime. Leaf projects may now increase their
 major numbers independently of the rolling release series. Currently
-these are
+leaf projects are
 
 - pythonic-fp-containers
 - pythonic-fp-numpy

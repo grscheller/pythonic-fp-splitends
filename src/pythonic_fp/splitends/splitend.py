@@ -13,22 +13,22 @@
 # limitations under the License.
 
 """
-Module SplitEnd
+Module splitend
 ---------------
 
-.. admonition:: LIFO stacks safely sharing immutable data.
+.. admonition:: Module for LIFO stacks safely sharing immutable data.
 
-    - each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack
-    - data can be either "extended" to or "snipped" off the "end"
-    - "root" of a ``SplitEnd`` can be embedded in a ``scalp``
+    - Each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack.
+    - Data is stored in inaccessible nodes which can be either
+      "extended" to or "snipped" off the "end".
+    - The "root node" of a ``SplitEnd`` can be embedded in a ``scalp``.
 
-      - the root data is immutable
-      - it cannot be split off
+      - Node data is immutable.
+      - The root node cannot be snipped off the ``SplitEnd``.
 
     - different mutable split ends can safely share the same "tail"
     - each ``SplitEnd`` sees itself as a singularly linked list
     - bush-like datastructures can be formed using multiple ``SplitEnds``
-    - the ``SplitEnd.split`` and ``len`` methods are O(1)
     - in a boolean context
 
       - falsy just a "root"
@@ -41,7 +41,6 @@ from typing import Final, Self, cast, overload
 
 from pythonic_fp.gadgets.sentinels.flavored import Sentinel
 from pythonic_fp.iterables.folding import fold_left, reduce_left
-from pythonic_fp.queues.lifo import LIFOQueue
 
 __all__ = ['SplitEnd']
 
@@ -69,7 +68,7 @@ class _SENode[D: Hashable]:
         - more than one node can point to the same proceeding node
 
           - used to make inwardly directed bush-like graphs
-          - the graphs have each a single root node  
+          - the graphs have each a single root node
 
             - root nodes mark the bottom of splitend stacks
             - a root node is a node whose previous node is itself
@@ -80,6 +79,7 @@ class _SENode[D: Hashable]:
         - forming bush like graphs
 
     """
+
     __slots__ = '_data', '_prev'
 
     def __init__(self, data: D, prev: Self | _Sentinel = _sentinel) -> None:
@@ -225,12 +225,10 @@ class SplitEnd[D: Hashable]:
     .. admonition:: LIFO stacks safely sharing immutable data.
 
         Each ``SplitEnd`` is a very simple stateful (mutable) LIFO
-        stack.
-
-        - different mutable split ends can safely share the same "tail"
-
-          - each ``SplitEnd`` sees itself as a singularly linked list
-          - bush-like datastructures can be formed using multiple ``SplitEnds``
+        stack. Different mutable split ends can safely share the
+        same "tail". Each ``SplitEnd`` sees itself as a singularly
+        linked list. Bush-like datastructures can be formed using
+        multiple ``SplitEnds``.
           - the ``SplitEnd.split`` and ``len`` methods are O(1)
         - data nodes can be either "extended" to or "snipped" off the "end"
 
@@ -246,9 +244,10 @@ class SplitEnd[D: Hashable]:
           - truthy otherwise
 
     """
+
     __slots__ = '_count', '_end', '_root'
 
-    def __init__(self, *ds: D, root: _SENode[D] | _Sentinel = _sentinel) -> None:
+    def __init__(self, *ds: D, root_data: D | _Sentinel = _sentinel) -> None:
         """
         .. admonition:: init
 
@@ -260,7 +259,7 @@ class SplitEnd[D: Hashable]:
             API change planned. Will take a node value for a root node.
 
         """
-        if root is _sentinel:
+        if root_data is _sentinel:
             if ds:
                 root_node: _SENode[D] = _SENode(ds[0])
                 ds = ds[1:]
@@ -268,11 +267,7 @@ class SplitEnd[D: Hashable]:
                 msg = 'SplitEnd: No data provided for root node'
                 raise ValueError(msg)
         else:
-            if root:
-                msg = 'SplitEnd: Provided node is not a root node'
-                raise ValueError(msg)
-            else:
-                root_node = root
+            root_node = _SENode(cast(D, root_data))
 
         end, count = root_node, 1
         for d in ds:
@@ -318,6 +313,10 @@ class SplitEnd[D: Hashable]:
 
             :returns: The number of nodes on the ``Splitend``.
 
+            .. note::
+
+            The len method is O(1).
+
         """
         return self._count
 
@@ -328,17 +327,14 @@ class SplitEnd[D: Hashable]:
             Efficiently compare two ``SplitEnds``.
 
             :returns: ``True`` only if ``other`` is also a ``Splitend``
-                      whose corresponding data to ``self`` compares as
-                      equal and both share the same root node.
-                      Otherwise ``False``.
+                      whose corresponding data to ``self`` compares
+                      as equal, otherwise ``False``.
 
         """
         if not isinstance(other, type(self)):
             return False
 
         if self._count != other._count:
-            return False
-        if self._root != other._root:
             return False
 
         left = self._end
@@ -349,9 +345,6 @@ class SplitEnd[D: Hashable]:
             if left.data() != right.data():
                 return False
             left, right = left.prev(), right.prev()
-        # Unreachable while equal roots must be identical and len is
-        # accurate; kept as a bounded fallback in case root equality
-        # is ever relaxed to compare data (e.g. for a scalp).
         return True
 
     def __repr__(self) -> str:
@@ -427,7 +420,7 @@ class SplitEnd[D: Hashable]:
 
         return data
 
-    def extend(self, *ds: D) -> None:
+    def extend(self, *ds: D) -> SplitEnd[D]:
         """
         .. admonition:: extend SplitEnd with data
 
@@ -440,6 +433,7 @@ class SplitEnd[D: Hashable]:
         for d in ds:
             node = _SENode(d, self._end)
             self._end, self._count = node, self._count + 1
+        return self
 
     def peak(self) -> D:
         """
@@ -453,71 +447,24 @@ class SplitEnd[D: Hashable]:
         """
         return self._end.data()
 
-    def root(self) -> _SENode[D]:
-        """
-        .. admonition:: get root
-
-            :returns: The root SENode node of the SplitEnd.
-
-        .. warning::
-
-            API change planned. New version will take a scalp and
-            return a new SplintEnd with new or reused root node in
-            the scalp.
-
-            MayBe always require a root node to be referenced by
-            some scalp???? Could give root node the same hash as their
-            contained hashable data???
-
-        """
-        return self._root
-
-    def reroot(self, root: _SENode[D]) -> SplitEnd[D]:
-        """
-        .. admonition:: re-root SplitEnd
-
-            Create a brand new SplitEnd with the same data but different root.
-
-            :returns: New SplitEnd with the same data
-                      and the new ``root``.
-            :raises ValueError: If new and original root nodes
-                                are not compatible.
-
-            .. note::
-
-                Two nodes are compatible root nodes if and only if
-
-                - they are both actually root nodes
-
-                - which implies that their previous nodes are themselves
-
-                - their data compare as equal
-
-                - comparing by identity is too strong
-
-        """
-        if root:
-            msg = 'New root node is not a root node.'
-            raise ValueError(msg)
-        if root.data() != self._root.data():
-            msg = 'New root node not compatible with current root node.'
-            raise ValueError(msg)
-
-        lifo = LIFOQueue[D]()
-        for data in self:
-            lifo.push(data)
-        lifo.pop()
-
-        return SplitEnd(*lifo, root=root)
-
     def split(self, *ds: D) -> SplitEnd[D]:
         """
         .. admonition:: split
 
-            Split the end and add more data.
+            Create a new SplitEnds with added data.
 
             :returns: New instance, same data nodes plus
                       additional ones on end. Same root node.
+
+            .. note::
+
+            In a Boolean context, a ``SplitEnd`` is falsy if it just
+            consists of its root node, truthy otherwise.
+
+            .. note::
+
+            The split method without additional data is O(1). Otherwise
+            it is O(n) in the length of the additional elements.
 
         """
         se: SplitEnd[D] = SplitEnd(self._root.data())
@@ -567,3 +514,48 @@ class SplitEnd[D: Hashable]:
         if init is _sentinel:
             return cast(T, reduce_left(reversed(self), cast(Callable[[D, D], D], f)))
         return fold_left(reversed(self), f, cast(T, init))
+
+
+class Scalp[D: Hashable]:
+    """
+    .. admonition:: Scalp
+
+        A data structure to organize a collection of SplitEnds.
+
+        - Two SplitEnd in the collection with the same root node data
+          are rooted at the same root node.
+        - TODO: SplitEnds can be "combed" together so they share the
+          same initial nodes.
+        - The Scalp call method returns a set of SplitEnds which share
+          the same root nodes.
+        -
+    """
+
+    __slots__ = '_root_data', '_roots'
+
+    def __init__(self, *roots: D):
+        """
+        .. admonition:: init
+
+            Initialize a set of root nodes in the Scalp. Associate with
+            each a SplitEnd consisting solely of the root node.
+
+            :param roots: Node data for the root nodes of the initial
+                          SplitEnds embedded in the Scalp.
+
+        """
+        self._root_data = (root_data := set(roots))
+        self._roots = {d: SplitEnd(d) for d in root_data}
+
+    def _add_root(self, root: D) -> SplitEnd[D]:
+        if root not in self._roots:
+            self._root_data.add(root)
+            self._roots.setdefault(root, SplitEnd(root))
+        return self._roots[root]
+
+    def __call__(self, d: D) -> SplitEnd[D]:
+        try:
+            return self._roots[d]
+        except IndexError:
+            msg = f'Error Scalp: No Root Splitend in scalp with root data {d}'
+            raise ValueError(msg)

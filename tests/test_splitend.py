@@ -15,7 +15,6 @@
 from pythonic_fp.iterables.merging import concat
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend import _SENode as SENode
 
 
 class Test_SplitEnds:
@@ -277,7 +276,7 @@ class Test_SplitEnds:
         se5 = SE(1, 2, 3, 4, 5)
 
         assert se5.peak() == 5
-        assert se5.root().data() == 1
+        assert se5._root == 1
 
         assert se5.fold(add2) == 15
         assert se5.fold(add2, 10) == 25
@@ -301,38 +300,6 @@ class Test_SplitEnds:
         assert not se
         assert se.snip() == 'zero'
 
-    def test_shared_root(self) -> None:
-        root = SENode(0)
-        se1 = SE(1, 2, root=root)
-        se2 = SE(7, root=root)
-        assert se1.root() is se2.root() is root
-        assert tuple(se1) == (2, 1, 0)
-        assert tuple(se2) == (7, 0)
-        se3 = SE(0, 1, 2)
-        assert se3 != se1  # equal data, different root nodes
-        assert se3.reroot(root) == se1
-
-    def test_non_root_rejected(self) -> None:
-        se = SE(0, 1, 2)
-        try:
-            SE(3, root=se._end)
-        except ValueError:
-            pass
-        else:
-            assert False, 'non-root node accepted as root'
-        try:
-            se.reroot(se._end)
-        except ValueError:
-            pass
-        else:
-            assert False, 'non-root node accepted by reroot'
-        try:
-            se.reroot(SENode(42))
-        except ValueError:
-            pass
-        else:
-            assert False, 'incompatible root accepted by reroot'
-
     def test_no_data(self) -> None:
         try:
             SE()
@@ -342,10 +309,9 @@ class Test_SplitEnds:
             assert False, 'SplitEnd with no data should raise ValueError'
 
     def test_eq_edge_cases(self) -> None:
-        root = SENode(0)
-        se1 = SE(1, 2, root=root)
-        se2 = SE(1, 3, root=root)  # same root and length, different data
-        se3 = SE(1, 2, root=root)  # same root and data, no shared nodes
+        se1 = SE(1, 2, root_data=0)
+        se2 = SE(1, 3, root_data=0)  # same root and length, different data
+        se3 = SE(1, 2, root_data=0)  # same root and data, no shared nodes
         assert se1 != se2
         assert se1 == se3
         assert se1 != (0, 1, 2)
@@ -361,7 +327,6 @@ class Test_SplitEnds:
         se_copy = eval(repr(se), {'SplitEnd': SE})
         assert tuple(se_copy) == tuple(se)
         assert se_copy != se  # new root node created
-        assert se_copy.reroot(se.root()) == se
 
     def test_cut_negative(self) -> None:
         se = SE(1, 2, 3)

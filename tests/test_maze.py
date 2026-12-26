@@ -146,7 +146,7 @@ def assert_valid_path(maze: Maze, path: SE[Data]) -> None:
     cells = list(reversed(path))  # start to exit
     assert cells[0] == maze.start
     assert cells[-1] == maze.exit
-    assert path.root().data() == maze.start
+    assert path._root == maze.start
     assert len(set(cells)) == len(cells) == len(path)
     for a, b in pairwise(cells):
         assert b in maze.open
@@ -276,7 +276,7 @@ class Test_Maze:
         right = trunk.split((0, 3))
         assert left._end.prev() is trunk._end
         assert right._end.prev() is trunk._end
-        assert left.root() is right.root() is trunk.root()
+        assert left._root is right._root is trunk._root
 
         # abandoning one branch, or backtracking it, leaves the others alone
         left.cut()
