@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "pythonic-fp-splitends"
-version = "6.0.2"
+version = "7.0.0"
 description = "Mutable stack datastructures that can safely share data."
 readme = "README.md"
 requires-python = ">=3.14"  # floor: PEP 649/749 deferred annotations — class-level self-reference NameErrors on <3.14
@@ -12,9 +12,13 @@ authors = [
   { name = "Geoffrey R. Scheller", email = "geoffrey@scheller.com" },
 ]
 keywords = [
-  "SplitEnd",
-  "lifo",
-  "stack",
+  "splitends",
+  "splitend",
+  "splitend stack",
+  "lifo stack",
+  "cactus stack",
+  "speghetti stack",
+  "parent-pointer tree",
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",

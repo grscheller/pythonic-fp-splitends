@@ -144,7 +144,7 @@ class SplitEnd[D: Hashable]:
 
             .. note::
 
-            The len method is O(1).
+                The len method is O(1).
 
         """
         return self._count
@@ -297,13 +297,13 @@ class SplitEnd[D: Hashable]:
 
             .. note::
 
-            In a Boolean context, a ``SplitEnd`` is falsy if it just
-            consists of its root node, truthy otherwise.
+                In a Boolean context, a ``SplitEnd`` is falsy if it just
+                consists of its root node, truthy otherwise.
 
             .. note::
 
-            The split method without additional data is O(1). Otherwise
-            it is O(n) in the length of the additional elements.
+                The split method without additional data is O(1). Otherwise
+                it is O(n) in the length of the additional elements.
 
         """
         se: SplitEnd[D] = SplitEnd(self._root.data())

@@ -19,7 +19,25 @@ be used.
 
 ### PyPI Release v7.0.0 - 2026-12-TBA
 
-TODO: Describe `scalp` and `data braid` additions and `SplitEnd` changes.
+
+
+### PyPI Release v7.0.0 - 2026-12-TBD
+
+Decided to begin "down streaming" the pythonic-fp-splitends, a leaf
+project, to its own effort. Created the PyPI project splitends, now at
+version 0.0.1. Will move code over when its API is stable enough for
+the project to go to the `Development Status :: 5 - Beta` classifier.
+First Beta release will be version 0.1.0 and first Production/Stable
+release will be for the version 1.0.0 release.
+
+Changes this release,
+
+- added a Towers of Hanoi solver to the test suite
+- add a MVP implementation for class Scalp
+  - now just tracks "Root SplitEnds"
+  - provides a mechanism to grow Splitends with unique common roots
+- test suite now only uses public API for testing
+   - with the exception of module _se_node testing
 
 **Versioning policy change**
 
@@ -34,6 +52,11 @@ leaf projects are
 
 The remaining projects, now called core projects, still share the same
 major number. All dependencies on Pythonic FP projects remain capped.
+
+TODO: Determine if `Scalp` is worth keeping.
+TODO: Consider a data structure tentatively called a `data braid` to
+      track the "universe" of possible types of node date. Make it
+      a part of `Scalp`?
 
 ### PyPI Release v6.0.1 - 2026-12-20
 

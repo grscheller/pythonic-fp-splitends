@@ -11,5 +11,5 @@ Splitends
     :maxdepth: 1
 
     splitend
-    splitend_node
+    scalp
 
