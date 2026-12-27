@@ -587,14 +587,14 @@ class Scalp[D: Hashable]:
 
             :param d: Node data identifying the SplitEnd root in
                       question.
-            :returns: The unique ``SplitEnd`` root contained in the
-                      ``Scalp``.
+            :returns: A new SplitEnd instance based on the unique
+                      ``SplitEnd`` root contained in the ``Scalp``.
             :raises KeyError: If no corresponding SplitEnd root exists
                               in the scalp.
 
         """
         try:
-            return self._roots[d]
+            return self._roots[d].split()
         except KeyError:
             msg = f'Error Scalp: No Root Splitend in scalp with root data {d}'
             raise KeyError(msg)

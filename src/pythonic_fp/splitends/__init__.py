@@ -32,8 +32,8 @@
     A ``SplitEnd`` can be "split" or duplicated. Bush-like data
     structures can be created from multiple splitends.
 
-    A ``Scalp`` can be optionally used to organizing a collection of
-    ``SplitEnd`` instances.
+    A ``Scalp`` can be used to organize a collection of ``SplitEnd``
+    instances.
 
     .. note::
 
