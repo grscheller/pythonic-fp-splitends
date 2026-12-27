@@ -17,7 +17,7 @@ keywords = [
   "splitend stack",
   "lifo stack",
   "cactus stack",
-  "speghetti stack",
+  "spaghetti stack",
   "parent-pointer tree",
 ]
 classifiers = [

@@ -17,27 +17,39 @@ be used.
 
 ## Releases and Important Milestones
 
-### PyPI Release v7.0.0 - 2026-12-TBA
-
-
-
-### PyPI Release v7.0.0 - 2026-12-TBD
+### PyPI Release v7.0.0 - 2026-12-27
 
 Decided to begin "down streaming" the pythonic-fp-splitends, a leaf
 project, to its own effort. Created the PyPI project splitends, now at
 version 0.0.1. Will move code over when its API is stable enough for
-the project to go to the `Development Status :: 5 - Beta` classifier.
+the project to go to the `Development Status :: 4 - Beta` classifier.
 First Beta release will be version 0.1.0 and first Production/Stable
 release will be for the version 1.0.0 release.
 
 Changes this release,
 
 - added a Towers of Hanoi solver to the test suite
-- add a MVP implementation for class Scalp
+- added an experimental MVP implementation for class Scalp
   - now just tracks "Root SplitEnds"
   - provides a mechanism to grow Splitends with unique common roots
 - test suite now only uses public API for testing
-   - with the exception of module _se_node testing
+  - with the exception of module _se_node testing
+- dropped the unused `pythonic-fp-queues` dependency
+
+**Breaking changes**
+
+- `SENode` is now private, module `splitend_node` removed
+- `SplitEnd.root()` returns the root's data, not its node
+- `SplitEnd.reroot()` removed
+- `SplitEnd(..., root=node)` replaced by `root_data=`
+- `==` compares only data, no longer requires a shared root node
+- node data is now typed as `Hashable`
+
+**Fixes**
+
+- `fold` without `init` counted the root twice on a root-only `SplitEnd`
+- `cut` with a negative number corrupted the length, now raises `ValueError`
+- `None` can now be used as `init` for `fold` and `rev_fold`
 
 **Versioning policy change**
 
@@ -53,10 +65,12 @@ leaf projects are
 The remaining projects, now called core projects, still share the same
 major number. All dependencies on Pythonic FP projects remain capped.
 
-TODO: Determine if `Scalp` is worth keeping.
-TODO: Consider a data structure tentatively called a `data braid` to
-      track the "universe" of possible types of node date. Make it
-      a part of `Scalp`?
+**TODO**
+
+- determine if `Scalp` is worth keeping
+- consider a data structure tentatively called a `data braid` to
+  track the "universe" of possible types of node data
+  - make it a part of `Scalp`?
 
 ### PyPI Release v6.0.1 - 2026-12-20
 

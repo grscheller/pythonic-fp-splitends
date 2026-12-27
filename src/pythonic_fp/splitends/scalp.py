@@ -15,37 +15,21 @@
 """
 .. admonition:: Module to organize a collection of SplitEnds
 
-    - Each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack.
-    - Data is stored in inaccessible nodes which can be either
-      "extended" to or "snipped" off the "end".
-    - The "root node" of a ``SplitEnd`` can be embedded in a ``scalp``.
+    - A ``Scalp`` keeps track of unique ``SplitEnd`` roots.
+    - Each root is identified by the data it contains.
+    - Used to grow multiple ``SplitEnds`` from common roots.
 
-      - Node data is immutable.
-      - The root node cannot be snipped off the ``SplitEnd``.
+    .. warning::
 
-    - different mutable split ends can safely share the same "tail"
-    - each ``SplitEnd`` sees itself as a singularly linked list
-    - bush-like datastructures can be formed using multiple ``SplitEnds``
-    - in a boolean context
-
-      - falsy just a "root"
-      - truthy otherwise
+        Experimental. May change or be removed in a future release.
 
 """
 
 from collections.abc import Hashable
-from typing import Final
-
-from pythonic_fp.gadgets.sentinels.flavored import Sentinel
 
 from .splitend import SplitEnd
 
 __all__ = ['Scalp']
-
-type _SecretType = tuple[str, str, str]
-_secret_value: Final[_SecretType] = 'splitend', 'scalp', '_private'
-type _Sentinel = Sentinel[_SecretType]
-_sentinel: Final[_Sentinel] = Sentinel(_secret_value)
 
 
 class Scalp[D: Hashable]:
@@ -54,15 +38,16 @@ class Scalp[D: Hashable]:
 
         A data structure to organize a collection of SplitEnds.
 
-        - Two SplitEnd in the collection with the same root node data
-          are rooted at the same root node.
+        - SplitEnds obtained from the Scalp with the same root data
+          share the same root node.
+        - The Scalp call method returns a new SplitEnd, consisting of
+          just the root, for the given root data.
         - TODO: SplitEnds can be "combed" together so they share the
           same initial nodes.
-        - The Scalp call method returns a set of SplitEnds which share
-        -
+
     """
 
-    __slots__ = '_roots',
+    __slots__ = ('_roots',)
 
     def __init__(self, *roots: D):
         """
@@ -100,12 +85,9 @@ class Scalp[D: Hashable]:
             A "SplitEnd root" is just a SplitEnd containing just root
             data.
 
-            :returns: A set of just the root data values ``SplitEnds`` in the ``Scalp``.
+            :returns: A set of just the root data values in the ``Scalp``.
         """
         return set(self._roots)
-
-
-
 
     def __call__(self, d: D) -> SplitEnd[D]:
         """

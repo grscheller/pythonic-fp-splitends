@@ -23,13 +23,10 @@
       - Node data is immutable.
       - The root node cannot be snipped off the ``SplitEnd``.
 
-    - different mutable split ends can safely share the same "tail"
-    - each ``SplitEnd`` sees itself as a singularly linked list
-    - bush-like datastructures can be formed using multiple ``SplitEnds``
-    - in a boolean context
-
-      - falsy just a "root"
-      - truthy otherwise
+    - Different mutable split ends can safely share the same "tail."
+    - Each ``SplitEnd`` sees itself as a singularly linked list
+    - Bush-like datastructures can be formed using multiple ``SplitEnds``.
+    - In a boolean context. - Falsy when just a "root," Truthy otherwise.
 
 """
 
@@ -67,10 +64,8 @@ class SplitEnd[D: Hashable]:
         - A SplitEnd LIFO stack ends in root data, the root data
           cannot be "snipped off".
         - A SplitEnd root consists of just the root data.
-        - in a boolean context a SplitEnd is
-
-          - Falsy if just consisting of root data.
-          - Truthy otherwise.
+        - In a boolean context a SplitEnd is falsy if just consisting
+          of root data, truthy otherwise.
 
     """
 
@@ -81,11 +76,9 @@ class SplitEnd[D: Hashable]:
         .. admonition:: init
 
             :param ds: The data to be pushed onto splitend stack.
-            :param root: Optional root node to start the SplitEnd stack.
-
-        .. warning::
-
-            API change planned. Will take a node value for a root node.
+            :param root_data: Optional data for the root node. If not
+                              given, the first value of ``ds`` is used.
+            :raises ValueError: If no data is provided for the root node.
 
         """
         if root_data is _sentinel:
@@ -130,6 +123,9 @@ class SplitEnd[D: Hashable]:
     def __bool__(self) -> bool:
         """
         .. admonition:: bool
+
+            In a Boolean context, a ``SplitEnd`` is falsy if it just
+            consists of its root node, truthy otherwise.
 
             :returns: ``True`` if ``SplitEnd`` is not just its root node.
 
@@ -195,7 +191,7 @@ class SplitEnd[D: Hashable]:
             Construct string meaningful to an end user.
             Does not give root node info.
 
-            :returns: String to reproduce the ``SplitEnd``.
+            :returns: String meaningful to an end user.
 
         """
         return '>< ' + ' -> '.join(map(str, self)) + ' ||'
@@ -204,8 +200,7 @@ class SplitEnd[D: Hashable]:
         """
         .. admonition:: cut just tip
 
-            :returns: Data from snipped tip,
-                    just return root data if at root.
+            :returns: Data from snipped tip, just return root data if at root.
 
         """
         if self._count > 1:
@@ -221,8 +216,7 @@ class SplitEnd[D: Hashable]:
 
             Pop "cut" data off Split, just copy root data.
 
-            :param num: Optional number of nodes to cut,
-                        default is entire stack.
+            :param num: Optional number of nodes to cut, default is entire stack.
             :returns: Tuple of data cut off from end towards root.
             :raises ValueError: If ``num`` is negative.
 
@@ -294,11 +288,6 @@ class SplitEnd[D: Hashable]:
 
             :returns: New instance, same data nodes plus
                       additional ones on end. Same root node.
-
-            .. note::
-
-                In a Boolean context, a ``SplitEnd`` is falsy if it just
-                consists of its root node, truthy otherwise.
 
             .. note::
 

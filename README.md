@@ -2,7 +2,7 @@
 
 Package Implementing a mutable singularly linked LIFO queue called
 a `SplitEnd`. This data structure can safely share immutable data
-nodes between different instances or itself.
+nodes between different instances of itself.
 
 PyPI project
 [pythonic-fp.splitends](https://pypi.org/project/pythonic-fp-splitends/).
@@ -21,7 +21,7 @@ Documentation and other links for this project are hosted on
 - different mutable split ends can safely share the same "tail"
 - each `SplitEnd` sees itself as a singularly linked list
 - bush-like datastructures can be formed using multiple `SplitEnds`
-- the ``len`` and ``split`` methods of ``SplitEnd`` are O(1)
+- the `len` method of `SplitEnd` is O(1), so is `split` when not adding data
 - in boolean context returns true if the `SplitEnd` is not just a "root"
 
 ## Copyright and License
