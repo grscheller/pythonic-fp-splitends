@@ -13,9 +13,6 @@
 # limitations under the License.
 
 """
-Module splitend
----------------
-
 .. admonition:: Module for LIFO stacks safely sharing immutable data.
 
     - Each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack.
@@ -37,184 +34,19 @@ Module splitend
 """
 
 from collections.abc import Callable, Hashable, Iterator
-from typing import Final, Self, cast, overload
+from typing import Final, cast, overload
 
 from pythonic_fp.gadgets.sentinels.flavored import Sentinel
 from pythonic_fp.iterables.folding import fold_left, reduce_left
 
+from ._se_node import SENode
+
 __all__ = ['SplitEnd']
 
-type _SecretType = tuple[str, str, str]
-_secret_value: Final[_SecretType] = 'split', 'end', '_private'
+type _SecretType = tuple[str, str]
+_secret_value: Final[_SecretType] = 'se_node', '_private'
 type _Sentinel = Sentinel[_SecretType]
 _sentinel: Final[_Sentinel] = Sentinel(_secret_value)
-
-
-class _SENode[D: Hashable]:
-    """
-    .. admonition:: _SENode
-
-        Data node used to store immutable hashable data that can be
-        shared between multiple mutable SplitEnd data structures.
-
-        - designed so multiple splitends can safely share the same data
-        - nodes always contain data
-        - data nodes ``_SENode[D]`` make up end-to-root singularly linked lists
-
-          - two nodes compare as equal if
-
-            - both their previous Nodes are the same
-            - their data compare as equal
-        - more than one node can point to the same proceeding node
-
-          - used to make inwardly directed bush-like graphs
-          - the graphs have each a single root node
-
-            - root nodes mark the bottom of splitend stacks
-            - a root node is a node whose previous node is itself
-
-
-
-
-        - forming bush like graphs
-
-    """
-
-    __slots__ = '_data', '_prev'
-
-    def __init__(self, data: D, prev: Self | _Sentinel = _sentinel) -> None:
-        """
-        .. admonition:: init
-
-            :param data: Nodes always contain data of type ``D``.
-            :param prev: Link to previous node, points to ``self``
-                         if a root node.
-
-        """
-        self._data = data
-        if prev is not _sentinel:
-            self._prev = cast(Self, prev)
-        else:
-            self._prev = self
-
-    def __bool__(self) -> bool:
-        """
-        .. admonition:: bool
-
-            :returns: ``True`` only if ``SENode`` is not a root node.
-
-        """
-        return self._prev is not self
-
-    def __iter__(self) -> Iterator[D]:
-        """
-        .. admonition:: iter
-
-            :yields: Node date until and including root node.
-
-        """
-        node = self
-        while node:
-            yield node._data
-            node = node._prev
-        yield node._data
-
-    def __eq__(self, other: object) -> bool:
-        """
-        .. admonition:: equality comparison
-
-            Two ``SENodes`` nodes are equal if their previous nodes
-            are the same object and their data compare as equal.
-
-            :param other:
-            :returns: ``True`` if ``other`` is a SplitEnd which compares
-                      as equal to ``self`` as described above.
-
-            .. note::
-
-                Will be useful when consolidating SplitEnds.
-
-        """
-        if not isinstance(other, type(self)):
-            return False
-
-        if self._prev is not other._prev:
-            return False
-        return self._data == other._data
-
-    def data(self) -> D:
-        """
-        .. admonition:: peak at data in SENode
-
-            :returns: The data stored in the ``SENode``.
-
-        """
-        return self._data
-
-    def prev(self) -> _SENode[D]:
-        """
-        .. admonition:: peak at previous node
-
-            :returns: The previous node stored in the ``SENode``.
-
-        """
-        return self._prev
-
-    def both(self) -> tuple[D, _SENode[D]]:
-        """
-        .. admonition:: both data and previous node
-
-            Peak at data and previous node,
-            if a root then data and ``self``.
-
-            :returns: Tuple of type ``tuple[D, SENode[D]]``
-
-        """
-        return self._data, self._prev
-
-    def push(self, data: D) -> Self:
-        """
-        .. admonition:: push date to create  new ``SENode[D]``
-
-            :param data: Data for new node to contain.
-            :returns: New ``SENode`` whose previous node is
-                      the current node.
-
-        """
-        return cast(Self, _SENode(data, self))
-
-    @overload
-    def fold(self, f: Callable[[D, D], D]) -> D: ...
-    @overload
-    def fold[T](self, f: Callable[[T, D], T], init: T) -> T: ...
-
-    def fold[T](self, f: Callable[[T, D], T], init: T | _Sentinel = _sentinel) -> T:
-        """
-        .. admonition:: fold
-
-            Fold data across linked nodes with a function.
-
-            :param f: Folding function, first argument
-                    is for accumulated value.`
-            :param init: Optional initial starting value for the fold.
-            :returns: Reduced value folded from end to root
-                    in natural LIFO order.
-
-        """
-        if init is not _sentinel:
-            acc = cast(T, init)
-            node = self
-        else:
-            acc = cast(T, self._data)  # in this case T = D
-            if not self:
-                return acc  # root node, nothing left to fold
-            node = self._prev
-
-        while node:
-            acc = f(acc, node._data)
-            node = node._prev
-        acc = f(acc, node._data)
-        return acc
 
 
 class SplitEnd[D: Hashable]:
@@ -258,17 +90,17 @@ class SplitEnd[D: Hashable]:
         """
         if root_data is _sentinel:
             if ds:
-                root_node: _SENode[D] = _SENode(ds[0])
+                root_node: SENode[D] = SENode(ds[0])
                 ds = ds[1:]
             else:
                 msg = 'SplitEnd: No data provided for root node'
                 raise ValueError(msg)
         else:
-            root_node = _SENode(cast(D, root_data))
+            root_node = SENode(cast(D, root_data))
 
         end, count = root_node, 1
         for d in ds:
-            node = _SENode(d, end)
+            node = SENode(d, end)
             end, count = node, count + 1
 
         self._end, self._root, self._count = end, root_node, count
@@ -428,7 +260,7 @@ class SplitEnd[D: Hashable]:
 
         """
         for d in ds:
-            node = _SENode(d, self._end)
+            node = SENode(d, self._end)
             self._end, self._count = node, self._count + 1
 
     def peak(self) -> D:
@@ -521,80 +353,3 @@ class SplitEnd[D: Hashable]:
         if init is _sentinel:
             return cast(T, reduce_left(reversed(self), cast(Callable[[D, D], D], f)))
         return fold_left(reversed(self), f, cast(T, init))
-
-
-class Scalp[D: Hashable]:
-    """
-    .. admonition:: Scalp
-
-        A data structure to organize a collection of SplitEnds.
-
-        - Two SplitEnd in the collection with the same root node data
-          are rooted at the same root node.
-        - TODO: SplitEnds can be "combed" together so they share the
-          same initial nodes.
-        - The Scalp call method returns a set of SplitEnds which share
-          the same root nodes.
-        -
-    """
-
-    __slots__ = '_roots',
-
-    def __init__(self, *roots: D):
-        """
-        .. admonition:: init
-
-            Initialize a set of root nodes in the Scalp. Associate with
-            each a SplitEnd consisting solely of the root node.
-
-            :param roots: Node data for the root nodes of the initial
-                          SplitEnds embedded in the Scalp.
-
-            .. note::
-
-                TODO: Add infrastructure to track all all SplitEnds
-                attached to the Scalp by their root nodes.
-
-                TODO: Add methods to "comb together" SplitEnds with
-                common tails. Not sure if this belongs here or as
-                a method on the SplitEnd class. Leaning toward
-                the latter.
-
-        """
-        self._roots = {d: SplitEnd(d) for d in set(roots)}
-
-    def add_root(self, root: D) -> None:
-        self._roots.setdefault(root, SplitEnd(root))
-
-    def roots(self) -> set[SplitEnd[D]]:
-        """
-        .. admonition:: roots
-
-            Get the set of all the ``SplitEnd`` roots in the ``Scalp``.
-
-            A "SplitEnd root" is just a SplitEnd containing just root
-            data.
-
-            :returns: A set of just the root ``SplitEnds`` in the ``Scalp``.
-        """
-        return set(self._roots.values())
-
-    def __call__(self, d: D) -> SplitEnd[D]:
-        """
-        .. admonition:: call
-
-            Get the unique ``SplitEnd`` root with given root data.
-
-            :param d: Node data identifying the SplitEnd root in
-                      question.
-            :returns: A new SplitEnd instance based on the unique
-                      ``SplitEnd`` root contained in the ``Scalp``.
-            :raises KeyError: If no corresponding SplitEnd root exists
-                              in the scalp.
-
-        """
-        try:
-            return self._roots[d].split()
-        except KeyError:
-            msg = f'Error Scalp: No Root Splitend in scalp with root data {d}'
-            raise KeyError(msg)
