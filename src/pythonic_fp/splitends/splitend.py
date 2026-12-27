@@ -229,19 +229,16 @@ class SplitEnd[D: Hashable]:
         same "tail". Each ``SplitEnd`` sees itself as a singularly
         linked list. Bush-like datastructures can be formed using
         multiple ``SplitEnds``.
-          - the ``SplitEnd.split`` and ``len`` methods are O(1)
-        - data nodes can be either "extended" to or "snipped" off the "end"
 
-          - data nodes contain hashable, immutable node data
-          - node data can be associated with a data ``braid``
-        - a SplitEnd LIFO stack ends in a root node
-
-          - the root node cannot be "snipped off" the SplitEnd
-          - root nodes can be embedded in a ``scalp``
+        - Data can be either "extended" to or "snipped" off the
+          "end" ("tip" or "top") of the ``SplitEnd``.
+        - A SplitEnd LIFO stack ends in root data, the root data
+          cannot be "snipped off".
+        - A SplitEnd root consists of just the root data.
         - in a boolean context a SplitEnd is
 
-          - falsy if just a "root"
-          - truthy otherwise
+          - Falsy if just consisting of root data.
+          - Truthy otherwise.
 
     """
 
@@ -420,7 +417,7 @@ class SplitEnd[D: Hashable]:
 
         return data
 
-    def extend(self, *ds: D) -> SplitEnd[D]:
+    def extend(self, *ds: D) -> None:
         """
         .. admonition:: extend SplitEnd with data
 
@@ -433,7 +430,6 @@ class SplitEnd[D: Hashable]:
         for d in ds:
             node = _SENode(d, self._end)
             self._end, self._count = node, self._count + 1
-        return self
 
     def peak(self) -> D:
         """
@@ -446,6 +442,17 @@ class SplitEnd[D: Hashable]:
 
         """
         return self._end.data()
+
+    def root(self) -> D:
+        """
+        .. admonition:: peak at root
+
+            Return the data at the root of the SplitEnd.
+
+            :returns: The data at the root of the SplitEnd.
+
+        """
+        return self._root.data()
 
     def split(self, *ds: D) -> SplitEnd[D]:
         """
@@ -531,7 +538,7 @@ class Scalp[D: Hashable]:
         -
     """
 
-    __slots__ = '_root_data', '_roots'
+    __slots__ = '_roots',
 
     def __init__(self, *roots: D):
         """
@@ -543,19 +550,51 @@ class Scalp[D: Hashable]:
             :param roots: Node data for the root nodes of the initial
                           SplitEnds embedded in the Scalp.
 
-        """
-        self._root_data = (root_data := set(roots))
-        self._roots = {d: SplitEnd(d) for d in root_data}
+            .. note::
 
-    def _add_root(self, root: D) -> SplitEnd[D]:
-        if root not in self._roots:
-            self._root_data.add(root)
-            self._roots.setdefault(root, SplitEnd(root))
-        return self._roots[root]
+                TODO: Add infrastructure to track all all SplitEnds
+                attached to the Scalp by their root nodes.
+
+                TODO: Add methods to "comb together" SplitEnds with
+                common tails. Not sure if this belongs here or as
+                a method on the SplitEnd class. Leaning toward
+                the latter.
+
+        """
+        self._roots = {d: SplitEnd(d) for d in set(roots)}
+
+    def add_root(self, root: D) -> None:
+        self._roots.setdefault(root, SplitEnd(root))
+
+    def roots(self) -> set[SplitEnd[D]]:
+        """
+        .. admonition:: roots
+
+            Get the set of all the ``SplitEnd`` roots in the ``Scalp``.
+
+            A "SplitEnd root" is just a SplitEnd containing just root
+            data.
+
+            :returns: A set of just the root ``SplitEnds`` in the ``Scalp``.
+        """
+        return set(self._roots.values())
 
     def __call__(self, d: D) -> SplitEnd[D]:
+        """
+        .. admonition:: call
+
+            Get the unique ``SplitEnd`` root with given root data.
+
+            :param d: Node data identifying the SplitEnd root in
+                      question.
+            :returns: The unique ``SplitEnd`` root contained in the
+                      ``Scalp``.
+            :raises KeyError: If no corresponding SplitEnd root exists
+                              in the scalp.
+
+        """
         try:
             return self._roots[d]
-        except IndexError:
+        except KeyError:
             msg = f'Error Scalp: No Root Splitend in scalp with root data {d}'
-            raise ValueError(msg)
+            raise KeyError(msg)

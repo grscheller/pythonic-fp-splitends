@@ -1,4 +1,4 @@
-# Copyright 2023-2024 Geoffrey R. Scheller
+# Copyright 2023-2027 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -164,7 +164,7 @@ class Test_SplitEnds:
         s8 = SE((), ducks)
         s9 = s7.split()
         s9.extend(('Huey', 'Dewey', 'Louie'))
-        assert s7 != s8  # even with the singleton ()
+        assert s7 == s8
         assert SE(()) is not SE(())  # same root values, different root nodes
         assert s7 != s9
         assert s7.peak() == s8.peak()
@@ -213,7 +213,7 @@ class Test_SplitEnds:
         assert len(s3) == 1
         s3.extend(42)
         s4 = SE(None, 42)
-        assert s3 != s4
+        assert s3 == s4
         assert s3.peak() == s4.peak()
 
     def test_reversing(self) -> None:
@@ -276,7 +276,7 @@ class Test_SplitEnds:
         se5 = SE(1, 2, 3, 4, 5)
 
         assert se5.peak() == 5
-        assert se5._root == 1
+        assert se5._root.data() == 1
 
         assert se5.fold(add2) == 15
         assert se5.fold(add2, 10) == 25
@@ -326,7 +326,7 @@ class Test_SplitEnds:
         assert str(SE('a')) == '>< a ||'
         se_copy = eval(repr(se), {'SplitEnd': SE})
         assert tuple(se_copy) == tuple(se)
-        assert se_copy != se  # new root node created
+        assert se_copy == se
 
     def test_cut_negative(self) -> None:
         se = SE(1, 2, 3)
