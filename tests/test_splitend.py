@@ -276,7 +276,7 @@ class Test_SplitEnds:
         se5 = SE(1, 2, 3, 4, 5)
 
         assert se5.peak() == 5
-        assert se5._root.data() == 1
+        assert se5.root() == 1
 
         assert se5.fold(add2) == 15
         assert se5.fold(add2, 10) == 25

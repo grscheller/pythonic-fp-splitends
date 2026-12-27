@@ -15,13 +15,16 @@
 """
 Maze solving with SplitEnds.
 
-A use case test showing ``SplitEnds`` sharing data. The maze is searched
-depth first with backtracking. Each candidate path is a ``SplitEnd`` of
-grid cells rooted at the start cell. At a junction the current path is
-``split`` once for each untried direction. Every new path shares all the
-nodes of the path leading up to the junction, so a split costs O(1) no
+A use case test for ``SplitEnds``, using only their public API. The maze
+is searched depth first with backtracking. Each candidate path is a
+``SplitEnd`` of grid cells rooted at the start cell. At a junction the
+current path is ``split`` once for each untried direction. Every new path
+shares the path leading up to the junction, so a split costs O(1) no
 matter how long the shared path is. A dead end is abandoned simply by
 dropping its ``SplitEnd``.
+
+That the data is actually shared, and not copied, is an implementation
+detail tested in ``test_splitend_node.py``.
 
 Random mazes are made with the randomized depth first search, also known
 as the "recursive backtracker", algorithm. Such "perfect" mazes have
@@ -41,7 +44,6 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from pythonic_fp.splitends.splitend import SplitEnd as SE
-from pythonic_fp.splitends.splitend import _SENode as SENode
 
 type Cell = tuple[int, int]
 
@@ -146,19 +148,10 @@ def assert_valid_path(maze: Maze, path: SE[Cell]) -> None:
     cells = list(reversed(path))  # start to exit
     assert cells[0] == maze.start
     assert cells[-1] == maze.exit
-    assert path._root.data() == maze.start
     assert len(set(cells)) == len(cells) == len(path)
     for a, b in pairwise(cells):
         assert b in maze.open
         assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
-
-
-def nodes_root_first(path: SE[Cell]) -> list[SENode[Cell]]:
-    """The actual node objects making up a path, root first."""
-    nodes = [path._end]
-    while nodes[-1]:
-        nodes.append(nodes[-1].prev())
-    return nodes[::-1]
 
 
 def make_maze(seed: int, height: int, width: int) -> str:
@@ -248,7 +241,7 @@ class Test_Maze:
         assert not path  # just the root
         assert list(path) == [maze.start]
 
-    def test_all_paths_share_their_prefix(self) -> None:
+    def test_two_way_maze(self) -> None:
         maze = Maze(TWO_WAYS)
         paths = all_paths(maze)
         assert len(paths) == 2
@@ -258,28 +251,18 @@ class Test_Maze:
         assert len(p1) == len(p2) == 11
         assert p1 != p2
 
-        # The corridor from the start to the junction at (3, 3) was
-        # walked once, both paths share those very same node objects.
-        # After the junction the two branches have their own nodes.
-        nodes1, nodes2 = nodes_root_first(p1), nodes_root_first(p2)
-        assert [n.data() for n in nodes1[:3]] == [(1, 3), (2, 3), (3, 3)]
-        for k in range(3):
-            assert nodes1[k] is nodes2[k]
-        for k in range(3, 11):
-            assert nodes1[k] is not nodes2[k]
-        assert nodes1[-1].data() == nodes2[-1].data() == maze.exit
+        # same corridor to the junction at (3, 3), then different ways around
+        cells1, cells2 = list(reversed(p1)), list(reversed(p2))
+        assert cells1[:3] == cells2[:3] == [(1, 3), (2, 3), (3, 3)]
+        assert {cells1[3], cells2[3]} == {(3, 2), (3, 4)}
 
-    def test_split_shares_nodes(self) -> None:
-        """At a junction the branches share the trunk's nodes, not copies."""
+    def test_backtracking_leaves_other_paths_alone(self) -> None:
         trunk = SE((0, 0), (0, 1), (0, 2))
         left = trunk.split((1, 2))
         right = trunk.split((0, 3))
-        assert left._end.prev() is trunk._end
-        assert right._end.prev() is trunk._end
-        assert left._root is right._root is trunk._root
-
-        # abandoning one branch, or backtracking it, leaves the others alone
         left.cut()
+        left.extend((1, 0))
+        assert list(left) == [(1, 0), (0, 0)]
         assert list(trunk) == [(0, 2), (0, 1), (0, 0)]
         assert list(right) == [(0, 3), (0, 2), (0, 1), (0, 0)]
 

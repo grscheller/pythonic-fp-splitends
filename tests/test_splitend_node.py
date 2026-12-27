@@ -12,7 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from pythonic_fp.splitends.splitend import SplitEnd as SE
 from pythonic_fp.splitends.splitend import _SENode as SENode
+
+
+def nodes_root_first[D](se: SE[D]) -> list[SENode[D]]:
+    """The actual node objects making up a SplitEnd, root first."""
+    nodes = [se._end]
+    while nodes[-1]:
+        nodes.append(nodes[-1].prev())
+    return nodes[::-1]
 
 
 class Test_Node:
@@ -171,3 +180,44 @@ class Test_Node:
         n = SENode(5)
         assert n.fold(lambda a, b: a + b) == 5
         assert n.fold(lambda a, b: a + b, 10) == 15
+
+
+class Test_Node_Sharing:
+    """SplitEnds share nodes, they do not copy them."""
+
+    def test_split_shares_all_nodes(self) -> None:
+        se1 = SE(1, 2, 3)
+        se2 = se1.split()
+        assert se1._end is se2._end
+        assert se1._root is se2._root
+
+    def test_branches_share_only_the_trunk(self) -> None:
+        trunk = SE(0, 1, 2)
+        left, right = trunk.split(3, 4), trunk.split(3, 4)
+        assert left == right
+
+        nodes = nodes_root_first(trunk)
+        nodes_l, nodes_r = nodes_root_first(left), nodes_root_first(right)
+        assert len(nodes) == 3
+        assert len(nodes_l) == len(nodes_r) == 5
+        for k in range(3):
+            assert nodes_l[k] is nodes_r[k] is nodes[k]
+        for k in range(3, 5):
+            assert nodes_l[k] is not nodes_r[k]
+
+    def test_mutating_does_not_disturb_shared_nodes(self) -> None:
+        trunk = SE(0, 1, 2)
+        branch = trunk.split(3)
+        before = nodes_root_first(trunk)
+        branch.cut()
+        branch.extend(7, 8)
+        after = nodes_root_first(trunk)
+        assert len(before) == len(after)
+        assert all(n1 is n2 for n1, n2 in zip(before, after, strict=True))
+        assert branch._root is trunk._root
+
+    def test_separately_built_share_nothing(self) -> None:
+        se1, se2 = SE(1, 2, 3), SE(1, 2, 3)
+        assert se1 == se2
+        pairs = zip(nodes_root_first(se1), nodes_root_first(se2), strict=True)
+        assert all(n1 is not n2 for n1, n2 in pairs)
