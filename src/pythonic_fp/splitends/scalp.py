@@ -1,4 +1,4 @@
-# Copyright 2023-2026 Geoffrey R. Scheller
+# Copyright 2023-2027 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -90,18 +90,22 @@ class Scalp[D: Hashable]:
     def add_root(self, root: D) -> None:
         self._roots.setdefault(root, SplitEnd(root))
 
-    def roots(self) -> set[SplitEnd[D]]:
+    def roots(self) -> set[D]:
         """
         .. admonition:: roots
 
-            Get the set of all the ``SplitEnd`` roots in the ``Scalp``.
+            Get the set of all the root data values used in the
+            SplitEnd roots making up the ``Scalp``.
 
             A "SplitEnd root" is just a SplitEnd containing just root
             data.
 
-            :returns: A set of just the root ``SplitEnds`` in the ``Scalp``.
+            :returns: A set of just the root data values ``SplitEnds`` in the ``Scalp``.
         """
-        return set(self._roots.values())
+        return set(self._roots)
+
+
+
 
     def __call__(self, d: D) -> SplitEnd[D]:
         """

@@ -1,4 +1,4 @@
-# Copyright 2023-2026 Geoffrey R. Scheller
+# Copyright 2023-2027 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -42,8 +42,8 @@ from pythonic_fp.gadgets.sentinels.flavored import Sentinel
 
 __all__ = ['SENode']
 
-type _SecretType = tuple[str, str]
-_secret_value: Final[_SecretType] = 'se_node', '_private'
+type _SecretType = tuple[str, str, str]
+_secret_value: Final[_SecretType] = 'splitend', 'se_node', '_private'
 type _Sentinel = Sentinel[_SecretType]
 _sentinel: Final[_Sentinel] = Sentinel(_secret_value)
 

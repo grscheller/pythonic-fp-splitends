@@ -1,4 +1,4 @@
-# Copyright 2023-2026 Geoffrey R. Scheller
+# Copyright 2023-2027 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -43,8 +43,8 @@ from ._se_node import SENode
 
 __all__ = ['SplitEnd']
 
-type _SecretType = tuple[str, str]
-_secret_value: Final[_SecretType] = 'se_node', '_private'
+type _SecretType = tuple[str, str, str]
+_secret_value: Final[_SecretType] = 'split', 'end', '_private'
 type _Sentinel = Sentinel[_SecretType]
 _sentinel: Final[_Sentinel] = Sentinel(_secret_value)
 
