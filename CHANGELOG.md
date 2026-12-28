@@ -5,7 +5,7 @@ safely share data between themselves.
 
 ## Release Versioning
 
-A tiered strict 3 digit semantic versioning will be used
+A tiered strict 3 digit semantic versioning will be used.
 
 - **MAJOR** incremented for incompatible API changes across Pythonic FP libraries
 - **MINOR** incremented for backward compatible added functionality
@@ -19,12 +19,12 @@ be used.
 
 ### PyPI Release v7.0.0 - 2026-12-27
 
-Decided to begin "down streaming" the pythonic-fp-splitends, a leaf
-project, to its own effort. Created the PyPI project splitends, now at
-version 0.0.1. Will move code over when its API is stable enough for
-the project to go to the `Development Status :: 4 - Beta` classifier.
-First Beta release will be version 0.1.0 and first Production/Stable
-release will be for the version 1.0.0 release.
+Decided to begin "down streaming" pythonic-fp-splitends, a leaf project,
+to its own effort. Created the PyPI project splitends, now at version
+0.0.1. Will move code over when its API is stable enough for the project
+to go to the `Development Status :: 4 - Beta` classifier. First Beta
+release will be version 0.1.0 and first Production/Stable release will
+be for the version 1.0.0 release.
 
 Changes this release,
 
