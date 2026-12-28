@@ -17,7 +17,7 @@
 
     - Each ``SplitEnd`` is a very simple stateful (mutable) LIFO stack.
     - Data is stored in inaccessible nodes which can be either
-      "extended" to or "snipped" off the "end".
+      "extended" to or "snipped" off the "end."
     - The "root node" of a ``SplitEnd`` can be embedded in a ``scalp``.
 
       - Node data is immutable.
@@ -26,7 +26,7 @@
     - Different mutable split ends can safely share the same "tail."
     - Each ``SplitEnd`` sees itself as a singularly linked list
     - Bush-like datastructures can be formed using multiple ``SplitEnds``.
-    - In a boolean context. - Falsy when just a "root," Truthy otherwise.
+    - In a boolean context, falsy when just a "root," truthy otherwise.
 
 """
 
@@ -176,8 +176,8 @@ class SplitEnd[D: Hashable]:
         """
         .. admonition:: repr string
 
-            Construct string to reproduce the ``SplitEnd``.
-            TODO: Fix, does not include root node.
+            Return a string to reproduce the ``SplitEnd``, does
+            not reproduce the same root.
 
             :returns: String to reproduce the ``SplitEnd``.
 
@@ -188,8 +188,8 @@ class SplitEnd[D: Hashable]:
         """
         .. admonition:: user string
 
-            Construct string meaningful to an end user.
-            Does not give root node info.
+            Return a string showing the data contained
+            within the ``SplitEnd``.
 
             :returns: String meaningful to an end user.
 
